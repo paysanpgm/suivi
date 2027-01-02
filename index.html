@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Suivi</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#23201d);--ink:light-dark(#141210,#f3efe9);--dim:light-dark(#5f5951,#b0a89d);--line:light-dark(#d3cec6,#3b3631);--red:light-dark(#b5301a,#ff8a70);--ok:light-dark(#17693a,#6fd394);--blue:light-dark(#1f4fa3,#94b8ff);--c0:light-dark(#257de0,#338ced);--c1:light-dark(#f47230,#e76624);--c2:light-dark(#00b894,#00a888)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main,header{max-width:1100px;margin:auto;padding:20px max(16px,4vw)}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:0;letter-spacing:-.02em}
+h2{font-size:22px;margin:36px 0 12px}
+h3{font-size:16px;margin:0;padding:14px 16px 8px}
+a{color:inherit;text-underline-offset:3px}
+button,input,select{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px}
+button{cursor:pointer}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#login{max-width:400px;margin:14vh auto 0;padding:0 16px}
+#login form{display:grid;gap:14px;margin-top:20px}
+#login label.check{display:flex;gap:10px;align-items:center;min-height:44px}
+#login input[type=checkbox]{width:20px;min-height:20px;height:20px}
+#error{color:var(--red);margin:0;min-height:1.5em}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end}
+.dim{color:var(--dim)}p{margin:4px 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.box{background:var(--panel);border-radius:12px;overflow:hidden}
+.box+.box{margin-top:12px}
+.alert{border:2px solid var(--red);padding:12px 16px;margin-top:16px}
+.alert ul,.notes ul{margin:4px 0;padding-left:20px}
+.row{display:grid;grid-template-columns:56px 170px minmax(0,1fr) auto;gap:4px 16px;padding:10px 16px;border-top:1px solid var(--line);align-items:baseline}
+.row b{font-variant-numeric:tabular-nums}
+.row .t{font-weight:600;overflow-wrap:anywhere}
+.free .t{color:var(--red);font-weight:400}
+.states{display:flex;flex-wrap:wrap;gap:4px 14px}
+.s{white-space:nowrap}.s i{font-style:normal;font-weight:700}
+.en-ligne i{color:var(--ok)}.programmee i{color:var(--blue)}.probleme i,.a-verifier i{color:var(--red)}
+.privee i,.brouillon i,.prete i{color:var(--dim)}
+nav{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding:3px}
+nav a{flex:none;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:8px;text-decoration:none}
+nav a[aria-current]{background:var(--ink);color:var(--bg);font-weight:700}
+#channels{flex-wrap:wrap}
+#views{margin-top:4px;border-bottom:1px solid var(--line);padding-bottom:0}
+#views a{border-radius:0}#views a[aria-current]{background:none;color:var(--ink);box-shadow:inset 0 -3px var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.tiles{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.tiles div{flex:1 1 150px;background:var(--panel);padding:14px 16px}.tiles strong{display:block;font-size:30px;line-height:1.15;letter-spacing:-.02em}
+.tiles span{font-size:14px;color:var(--dim);display:block}
+.pad{padding:12px 16px}
+.chart{position:relative;padding:4px 16px 12px}.chart svg{display:block;width:100%;height:280px;touch-action:pan-y}
+.chart text{font-size:13px;fill:var(--dim)}.chart text.l{fill:var(--ink);font-weight:600}
+.tip{position:absolute;top:8px;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;font-size:14px;white-space:nowrap}
+.tip p{display:flex;gap:8px;align-items:center;margin:0}
+.bar{height:6px;border-radius:0 4px 4px 0;margin-top:5px;min-width:2px}
+.num td:not(:first-child),.num th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+summary{min-height:44px;display:flex;align-items:center;padding:0 16px;cursor:pointer;color:var(--dim)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}
+th{font-size:14px;font-weight:600;color:var(--dim);text-align:left}
+th,td{padding:10px 16px;border-top:1px solid var(--line);vertical-align:top}
+thead th{border:0}
+td small{display:block;color:var(--dim);font-size:14px}
+td:first-child{width:42%;font-weight:600}
+td:first-child small{font-weight:400}
+.num td:first-child{width:auto}
+@media(max-width:640px){
+.row{grid-template-columns:52px minmax(0,1fr)}.row .c{grid-column:2}.row .t,.row .states{grid-column:2}
+.row b{grid-row:1}
+thead{display:none}tr{display:block;border-top:1px solid var(--line);padding:10px 16px}td,td:first-child{display:block;width:auto;border:0;padding:3px 0}
+td[data-l]{display:grid;grid-template-columns:80px minmax(0,1fr)}td[data-l]::before{content:attr(data-l);color:var(--dim);text-align:left}td[data-l]>*{grid-column:2}}
+</style>
+</head>
+<body>
+<section id="login" hidden>
+  <h1>Suivi</h1>
+  <form id="form">
+    <label for="password">Mot de passe</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <label class="check"><input id="keep" type="checkbox"> Rester connecté sur cet appareil</label>
+    <button class="main" id="open">Ouvrir</button>
+    <p id="error" role="alert"></p>
+  </form>
+</section>
+<div id="app" hidden>
+  <header>
+    <div class="top">
+      <div><h1>Publications</h1><p class="dim" id="fresh"></p></div>
+      <div class="tools"><button id="reload">Actualiser</button><button id="quit">Se déconnecter</button></div>
+    </div>
+    <nav id="channels" aria-label="Chaînes"></nav>
+    <nav id="views" aria-label="Rubriques"></nav>
+    <div id="alerts"></div>
+  </header>
+  <main>
+    <section id="agenda"></section>
+    <section id="insights">
+      <div id="resume"></div>
+      <div class="filters">
+        <select id="sort" aria-label="Ordre"><option value="date">Plus récentes d'abord</option><option value="vues">Plus vues sur YouTube</option><option value="part">Mieux regardées sur YouTube</option></select>
+        <select id="state" aria-label="État"></select>
+      </div>
+      <div id="videos"></div>
+    </section>
+    <section id="cumul"></section>
+    <div id="notes" class="notes dim"></div>
+  </main>
+</div>
+<noscript>Cette page a besoin de JavaScript pour déchiffrer les données.</noscript>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+// Tout passe par du texte, jamais par du HTML.
+const el = (tag, cls, ...children) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...children.filter((c) => c != null)); return e; };
+const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const ETATS = { "en-ligne": ["●", "En ligne"], programmee: ["◷", "Programmée"], probleme: ["▲", "Problème"], "a-verifier": ["▲", "À vérifier"], privee: ["○", "Privée"], brouillon: ["○", "Brouillon"], prete: ["○", "Prête, pas envoyée"] };
+const PLATEFORMES = { youtube: "YouTube", tiktok: "TikTok" };
+const TZ = { timeZone: "Europe/Paris" };
+const jour = (d) => new Date(d).toLocaleDateString("sv-SE", TZ);
+const heure = (d) => new Date(d).toLocaleTimeString("fr-FR", { ...TZ, hour: "2-digit", minute: "2-digit" });
+const court = (d) => new Date(d).toLocaleString("fr-FR", { ...TZ, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+let data;
+
+// Clé gardée dans le navigateur sous une forme qu'aucun script ne peut relire ; le mot de passe, lui, n'est jamais gardé.
+const store = (mode, run) => new Promise((ok, ko) => {
+  const open = indexedDB.open("suivi", 1);
+  open.onupgradeneeded = () => open.result.createObjectStore("cle");
+  open.onerror = () => ko(open.error);
+  open.onsuccess = () => {
+    const tx = open.result.transaction("cle", mode), r = run(tx.objectStore("cle"));
+    tx.oncomplete = () => { open.result.close(); ok(r.result); };
+    tx.onerror = () => { open.result.close(); ko(tx.error); };
+  };
+});
+const load = async () => {
+  const r = await fetch(`donnees.json?${Date.now()}`, { cache: "no-store" });
+  if (!r.ok) throw new Error("Données introuvables, réessayer dans un instant.");
+  return r.json();
+};
+const derive = async (password, file) => {
+  const m = await crypto.subtle.importKey("raw", new TextEncoder().encode(password.normalize("NFC")), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: bytes(file.sel), iterations: file.iterations }, m, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+};
+const decrypt = async (key, file) => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(file.iv) }, key, bytes(file.donnees))));
+
+// Une heure passée depuis la dernière mise à jour n'est pas une preuve de publication.
+const etat = (e) => (e.etat === "programmee" && Date.parse(e.date) < Date.now() ? "a-verifier" : e.etat);
+const badge = (nom, e) => {
+  const k = etat(e), [signe, texte] = ETATS[k] ?? ["○", k];
+  const label = nom && /^https:\/\//.test(e.url ?? "") ? el("a", "", nom) : nom;
+  if (label?.tagName) { label.href = e.url; label.target = "_blank"; label.rel = "noopener noreferrer"; }
+  return el("span", `s ${k}`, el("i", "", `${signe} `), ...(nom ? [label, " "] : []), el("i", "", texte));
+};
+
+const agenda = () => {
+  const now = new Date(), today = jour(now), first = jour(now.getTime() - 864e5), days = new Map();
+  for (const c of vus()) {
+    const add = (date, titre, plateforme, e) => {
+      const d = jour(date);
+      if (d < first) return;
+      if (!days.has(d)) days.set(d, new Map());
+      // TikTok publie quelques minutes après : même vidéo, même jour, une seule ligne à l'heure la plus tôt.
+      const k = `${c.nom}|${titre}|${e ? "" : date}`, rows = days.get(d);
+      if (!rows.has(k)) rows.set(k, { date, chaine: c.nom, titre, envois: [], libre: !e });
+      const row = rows.get(k);
+      if (date < row.date) row.date = date;
+      row.envois.push([PLATEFORMES[plateforme], e]);
+    };
+    for (const v of c.videos) for (const p in PLATEFORMES) if (v[p]?.date) add(v[p].date, v.titre, p, v[p]);
+    for (const l of c.libres) if (Date.parse(l.date) > now) add(l.date, `Créneau libre${l.qui ? ` (${l.qui[0].toUpperCase()}${l.qui.slice(1)})` : ""}`, l.plateforme);
+  }
+  if (!days.has(today)) days.set(today, new Map());
+  $("agenda").replaceChildren(...[...days].sort(([a], [b]) => a.localeCompare(b)).map(([d, rows]) => {
+    const nom = new Date(`${d}T12:00Z`).toLocaleDateString("fr-FR", { ...TZ, weekday: "long", day: "numeric", month: "long" });
+    const list = [...rows.values()].sort((a, b) => a.date.localeCompare(b.date));
+    return el("section", "box", el("h3", "", d === today ? `Aujourd'hui, ${nom}` : d === first ? `Hier, ${nom}` : nom[0].toUpperCase() + nom.slice(1)),
+      ...(list.length ? list.map((r) => el("div", `row${r.libre ? " free" : ""}`, el("b", "", heure(r.date)), el("span", "c dim", r.chaine), el("span", "t", r.titre),
+        el("span", "states", ...r.envois.map(([n, e]) => (e ? badge(n, e) : el("span", "s dim", n)))))) : [el("p", "row dim", "Rien de prévu.")]));
+  }));
+};
+
+const nombre = (v) => v.toLocaleString("fr-FR");
+const compte = (v, un, des) => (v === undefined ? null : `${nombre(v)}\u00a0${v < 2 ? un : des}`);
+const couleur = (c) => `var(--c${data.chaines.indexOf(c) % 3})`;
+const point = (c) => { const e = el("i", "dot"); e.style.background = couleur(c); return e; };
+const tiles = (...list) => el("div", "tiles", ...list.map(([titre, valeur, note]) => el("div", "", el("span", "", titre), el("strong", "", valeur), note ? el("span", "", note) : null)));
+const somme = (list) => list.reduce((a, b) => a + (b ?? 0), 0);
+
+const cell = (nom, e, c, max) => {
+  const td = el("td");
+  td.dataset.l = nom;
+  if (!e) { td.append(el("span", "dim", "–")); return td; }
+  const chiffres = [compte(e.vues, "vue", "vues"), compte(e.aime, "j'aime", "j'aime"), compte(e.commentaires, "commentaire", "commentaires")].filter(Boolean).join(", ");
+  const regard = e.part === undefined ? "" : `${Math.round(e.part)}\u00a0% regardé, ${Math.round(e.duree)}\u00a0s en moyenne${e.abonnes ? `, ${compte(e.abonnes, "abonné gagné", "abonnés gagnés")}` : ""}`;
+  const b = badge("", e);
+  if (/^https:\/\//.test(e.url ?? "")) { const a = el("a", "", "Voir"); a.href = e.url; a.target = "_blank"; a.rel = "noopener noreferrer"; b.append(" ", a); }
+  const box = el("div", "", b, ...[e.date && court(e.date), chiffres, regard, e.note].filter(Boolean).map((t) => el("small", "", t)));
+  if (nom === "YouTube" && e.vues) { const bar = el("div", "bar"); bar.style.cssText = `width:${(220 * e.vues) / max}px;max-width:100%;background:${couleur(c)}`; box.append(bar); }
+  td.append(box);
+  return td;
+};
+const videos = () => {
+  const ordre = $("sort").value, max = Math.max(1, ...data.chaines.flatMap((c) => c.videos.map((v) => v.youtube?.vues ?? 0)));
+  const when = (v) => v.youtube?.date ?? v.tiktok?.date ?? "";
+  const boxes = vus().map((c) => {
+    const list = c.videos.filter((v) => !$("state").value || [v.youtube, v.tiktok].some((e) => e && etat(e) === $("state").value))
+      .sort((a, b) => (ordre === "date" ? 0 : (b.youtube?.[ordre] ?? -1) - (a.youtube?.[ordre] ?? -1)) || when(b).localeCompare(when(a)));
+    if (!list.length) return null;
+    const noms = c.tiktok ? ["youtube", "tiktok"] : ["youtube"];
+    const table = el("table", "", el("thead", "", el("tr", "", ...["Vidéo", ...noms.map((p) => PLATEFORMES[p])].map((t) => el("th", "", t)))),
+      el("tbody", "", ...list.map((v) => el("tr", "", el("td", "", v.titre, el("small", "", v.id)), ...noms.map((p) => cell(PLATEFORMES[p], v[p], c, max))))));
+    return el("section", "box", el("h3", "", c.nom, c.tiktok ? null : el("span", "dim", " (TikTok pas encore relié)")), table);
+  }).filter(Boolean);
+  $("videos").replaceChildren(...(boxes.length ? boxes : [el("p", "dim", "Aucune vidéo dans cet état.")]));
+};
+const insights = () => {
+  const all = vus().flatMap((c) => c.videos);
+  const yt = all.map((v) => ({ titre: v.titre, ...v.youtube })).filter((e) => e.vues !== undefined && e.etat === "en-ligne");
+  const tt = all.map((v) => v.tiktok).filter((e) => e?.vues !== undefined);
+  const mesurees = yt.filter((e) => e.part !== undefined && e.vues), poids = somme(mesurees.map((e) => e.vues));
+  const vue = [...yt].sort((a, b) => b.vues - a.vues)[0];
+  const regardee = mesurees.filter((e) => e.vues >= 100).sort((a, b) => b.part - a.part)[0];
+  $("resume").replaceChildren(
+    tiles(["Vues YouTube", yt.length ? nombre(somme(yt.map((e) => e.vues))) : "–", compte(yt.length, "vidéo en ligne", "vidéos en ligne")],
+      ["Vues TikTok", tt.length ? nombre(somme(tt.map((e) => e.vues))) : "–", vus().some((c) => c.tiktok) ? compte(tt.length, "vidéo relevée", "vidéos relevées") : "pas encore relié"],
+      ["Part regardée, YouTube", poids ? `${Math.round(somme(mesurees.map((e) => e.part * e.vues)) / poids)}\u00a0%` : "–", mesurees.length ? `moyenne sur ${compte(mesurees.length, "vidéo", "vidéos")}` : "chiffres pas encore connus"]),
+    ...(vue?.vues ? [el("div", "box pad", el("p", "", el("strong", "", "La plus vue : "), `${vue.titre} (${compte(vue.vues, "vue", "vues")})`),
+      regardee ? el("p", "", el("strong", "", "La mieux regardée : "), `${regardee.titre} (${Math.round(regardee.part)}\u00a0% en moyenne, à partir de 100 vues)`) : null)] : []));
+  $("resume").style.marginBottom = "20px";
+  videos();
+};
+
+const svg = (tag, attrs, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; return e; };
+const jourCourt = (j) => new Date(`${j}T12:00Z`).toLocaleDateString("fr-FR", { ...TZ, day: "numeric", month: "short" });
+const courbe = (list) => {
+  const box = el("div", "chart"), g = svg("svg", { role: "img", "aria-label": "Total des vues YouTube, jour par jour" }), tip = el("div", "tip");
+  tip.hidden = true; box.append(g, tip);
+  const t = (j) => Date.parse(`${j}T00:00Z`), jours = [...new Set(list.flatMap((c) => c.cumul.jours.map((d) => d.jour)))].sort();
+  const max = Math.max(10, ...list.flatMap((c) => c.cumul.jours.map((d) => d.vues)));
+  const pas = [1, 2, 5, 10].map((n) => n * 10 ** Math.floor(Math.log10(max / 3))).find((n) => max / n <= 4) ?? max;
+  const draw = () => {
+    const w = g.clientWidth, h = 280, large = w > 620, L = 52, R = large ? 190 : 12, T = 14, B = 30;
+    if (!w) return;
+    const haut = Math.ceil(max / pas) * pas, x0 = t(jours[0]), x1 = Math.max(t(jours.at(-1)), x0 + 864e5);
+    const x = (j) => L + ((t(j) - x0) / (x1 - x0)) * (w - L - R), y = (v) => T + (1 - v / haut) * (h - T - B);
+    g.replaceChildren();
+    for (let v = 0; v <= haut; v += pas) g.append(svg("line", { x1: L, x2: w - R, y1: y(v), y2: y(v), stroke: "var(--line)" }), svg("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, nombre(v)));
+    const saut = Math.ceil(jours.length / Math.max(2, Math.floor((w - L - R) / 80)));
+    jours.forEach((j, i) => { if (i % saut === 0) g.append(svg("text", { x: x(j), y: h - 8, "text-anchor": !i ? "start" : !large && i === jours.length - 1 ? "end" : "middle" }, jourCourt(j))); });
+    const fins = [];
+    for (const c of list) {
+      const d = c.cumul.jours;
+      g.append(svg("polyline", { points: d.map((p) => `${x(p.jour)},${y(p.vues)}`).join(" "), fill: "none", stroke: couleur(c), "stroke-width": 2, "stroke-linejoin": "round" }));
+      const f = d.at(-1);
+      g.append(svg("circle", { cx: x(f.jour), cy: y(f.vues), r: 4.5, fill: couleur(c), stroke: "var(--panel)", "stroke-width": 2 }));
+      fins.push({ y: y(f.vues), x: x(f.jour), texte: `${c.nom} ${nombre(f.vues)}` });
+    }
+    if (large) {
+      // Étiquettes écartées quand deux courbes finissent au même endroit, sans sortir du cadre.
+      fins.sort((a, b) => a.y - b.y).forEach((f, i) => { if (i) f.y = Math.max(f.y, fins[i - 1].y + 18); });
+      for (let i = fins.length - 1, bas = h - B; i >= 0; i--, bas -= 18) fins[i].y = Math.min(fins[i].y, bas);
+      for (const f of fins) g.append(svg("text", { class: "l", x: w - R + 12, y: f.y + 4 }, f.texte));
+    }
+    const ligne = svg("line", { y1: T, y2: h - B, stroke: "var(--dim)", visibility: "hidden" });
+    g.append(ligne);
+    g.onpointermove = g.onpointerdown = (e) => {
+      const px = e.clientX - g.getBoundingClientRect().left, j = jours.reduce((a, b) => (Math.abs(x(b) - px) < Math.abs(x(a) - px) ? b : a));
+      ligne.setAttribute("x1", x(j)); ligne.setAttribute("x2", x(j)); ligne.setAttribute("visibility", "visible");
+      tip.replaceChildren(el("strong", "", jourCourt(j)), ...list.flatMap((c) => { const d = c.cumul.jours.find((p) => p.jour === j); return d ? [el("p", "", point(c), `${list.length > 1 ? `${c.nom} : ` : ""}${compte(d.vues, "vue", "vues")}`)] : []; }));
+      tip.hidden = false;
+      tip.style.left = `${Math.max(8, Math.min(x(j) + 28, box.clientWidth - tip.offsetWidth - 8))}px`;
+    };
+    g.onpointerleave = () => { tip.hidden = true; ligne.setAttribute("visibility", "hidden"); };
+  };
+  const taille = new ResizeObserver(draw);
+  taille.observe(g);
+  return box;
+};
+const tableau = (titres, lignes) => el("table", "num", el("thead", "", el("tr", "", ...titres.map((x) => el("th", "", x)))),
+  el("tbody", "", ...lignes.map((l) => el("tr", "", ...l.map((v, i) => { const td = el("td", "", i ? el("span", "", v) : v); if (i) td.dataset.l = titres[i]; return td; })))));
+const cumul = () => {
+  const list = vus().filter((c) => c.cumul);
+  if (!list.length) return $("cumul").replaceChildren(el("p", "dim", "Pas encore de chiffres YouTube pour cette chaîne."));
+  const total = (k) => somme(list.map((c) => c.cumul[k])), minutes = total("minutes"), fin = list.map((c) => c.cumul.jusquau).filter(Boolean).sort()[0];
+  const enLigne = (c) => c.videos.filter((v) => v.youtube?.etat === "en-ligne").length;
+  const jours = [...new Set(list.flatMap((c) => c.cumul.jours.map((d) => d.jour)))].sort().reverse();
+  $("cumul").replaceChildren(
+    tiles(["Vues", nombre(total("vues"))], ["Abonnés", list.some((c) => c.cumul.abonnes !== undefined) ? nombre(total("abonnes")) : "–"], ["J'aime", nombre(total("aime"))], ["Commentaires", nombre(total("commentaires"))],
+      ["Vidéos en ligne", nombre(somme(list.map(enLigne)))], ["Temps regardé", fin ? (minutes < 60 ? `${minutes}\u00a0min` : `${nombre(Math.round(minutes / 60))}\u00a0h`) : "–", fin ? `jusqu'au ${jourCourt(fin)}` : "pas encore connu"]),
+    el("section", "box", el("h3", "", "Total des vues, jour par jour"), courbe(list),
+      el("details", "", el("summary", "", "Voir les chiffres par jour"), tableau(["Jour", ...list.map((c) => c.nom)], jours.map((j) => [jourCourt(j), ...list.map((c) => { const d = c.cumul.jours.find((p) => p.jour === j); return d ? nombre(d.vues) : "–"; })])))),
+    ...(list.length > 1 ? [el("section", "box", el("h3", "", "Par chaîne"), tableau(["Chaîne", "Vues", "Abonnés", "J'aime", "Vidéos"], list.map((c) => [el("span", "", point(c), ` ${c.nom}`), nombre(c.cumul.vues), c.cumul.abonnes === undefined ? "–" : nombre(c.cumul.abonnes), nombre(c.cumul.aime), nombre(enLigne(c))])))] : []),
+    el("p", "dim pad", "YouTube donne ses chiffres par jour avec deux ou trois jours de retard. Les jours suivants viennent du total relevé par le mini PC ; sans relevé, la courbe relie les points connus."));
+};
+
+// Adresse de chaque page : #<chaîne>/<rubrique>, « toutes » pour l'ensemble.
+const VUES = { agenda: ["Agenda", agenda], insights: ["Insights", insights], cumul: ["Cumul YouTube", cumul] };
+let chaine = "toutes", vue = "agenda";
+const vus = () => data.chaines.filter((c) => chaine === "toutes" || c.slug === chaine);
+const lien = (href, actif, ...contenu) => { const a = el("a", "", ...contenu); a.href = href; if (actif) a.setAttribute("aria-current", "page"); return a; };
+const show = () => {
+  const [c, v] = location.hash.slice(1).split("/");
+  chaine = data.chaines.some((x) => x.slug === c) ? c : "toutes";
+  vue = Object.hasOwn(VUES, v ?? "") ? v : "agenda";
+  $("fresh").textContent = `Mis à jour le ${court(data.genereLe)}`;
+  $("channels").replaceChildren(lien(`#toutes/${vue}`, chaine === "toutes", "Toutes"), ...data.chaines.map((x) => lien(`#${x.slug}/${vue}`, x.slug === chaine, point(x), x.nom)));
+  $("views").replaceChildren(...Object.entries(VUES).map(([k, [nom]]) => lien(`#${chaine}/${k}`, k === vue, nom)));
+  const problemes = [];
+  if (Date.now() - Date.parse(data.genereLe) > 14 * 36e5) problemes.push("Cette page n'a pas été mise à jour depuis plus de 14 heures : le mini PC est peut-être arrêté.");
+  for (const x of vus()) for (const w of x.videos) for (const p in PLATEFORMES) if (w[p]?.etat === "probleme") problemes.push(`${x.nom}, ${PLATEFORMES[p]}, « ${w.titre} » : ${w[p].note}`);
+  $("alerts").replaceChildren(...(problemes.length ? [el("div", "box alert", el("strong", "", "À régler"), el("ul", "", ...problemes.map((t) => el("li", "", t))))] : []));
+  $("notes").replaceChildren(...(data.avis.length ? [el("h2", "", "Données manquantes"), el("ul", "", ...data.avis.map((t) => el("li", "", t)))] : []));
+  const old = $("state").value;
+  $("state").replaceChildren(new Option("Tous les états", ""), ...Object.entries(ETATS).map(([k, [, t]]) => new Option(t, k)));
+  $("state").value = old;
+  $("login").hidden = true; $("app").hidden = false;
+  for (const k in VUES) $(k).hidden = k !== vue;
+  VUES[vue][1]();
+};
+const login = (text = "") => { $("app").hidden = true; $("login").hidden = false; $("error").textContent = text; $("password").focus(); };
+
+let key;
+const refresh = async () => { data = await decrypt(key, await load()); show(); };
+$("form").onsubmit = async (event) => {
+  event.preventDefault();
+  $("open").disabled = true; $("open").textContent = "Ouverture…"; $("error").textContent = "";
+  try {
+    const file = await load();
+    key = await derive($("password").value, file);
+    data = await decrypt(key, file);
+    $("password").value = "";
+    if ($("keep").checked) await store("readwrite", (s) => s.put(key, "cle")).catch(() => {});
+    show();
+  } catch (e) {
+    $("error").textContent = e.name === "OperationError" ? "Mot de passe incorrect." : e.message;
+  }
+  $("open").disabled = false; $("open").textContent = "Ouvrir";
+};
+$("reload").onclick = async () => {
+  $("reload").disabled = true;
+  try { await refresh(); } catch (e) { if (e.name === "OperationError") login("Le mot de passe a changé."); else $("fresh").textContent = "Actualisation impossible, vérifier la connexion."; }
+  $("reload").disabled = false;
+};
+$("quit").onclick = async () => { await store("readwrite", (s) => s.delete("cle")).catch(() => {}); location.reload(); };
+$("sort").onchange = $("state").onchange = videos;
+addEventListener("hashchange", () => { if (data) show(); });
+(async () => {
+  key = await store("readonly", (s) => s.get("cle")).catch(() => undefined);
+  if (!key) return login();
+  try { await refresh(); } catch (e) { login(e.name === "OperationError" ? "Le mot de passe a changé." : e.message); }
+})();
+}
+</script>
+</body>
+</html>
